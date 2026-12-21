@@ -165,5 +165,6 @@ An arrow means "is needed by". Nobody has to wait: every dependency is behind an
 - Ask for your module only, with no duplicate classes and no interface changes.
 - Ask for test cases.
 - Check the hex results against `EXPECTED_OUTPUT.md` and your university examples.
-#   S I C - X E - T w o - P a s s - A s s e m b l e r  
+#   S I C - X E - T w o - P a s s - A s s e m b l e r 
+ 
  
