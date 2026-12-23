@@ -6,15 +6,65 @@ namespace SicXeAssembler.Core;
 /// <summary>Owner: Engy.</summary>
 public class OperandParser : IOperandParser
 {
-    public Operand Parse(string operandText) =>
-        throw new NotImplementedException("Engy: OperandParser.Parse");
+    public Operand Parse(string operandText)
+{
+    string text = operandText.Trim();
 
-    public IReadOnlyList<string> SplitList(string operandText) =>
-        throw new NotImplementedException("Engy: OperandParser.SplitList");
+    bool isLiteral = text.StartsWith("=");
+    bool isIndexed = HasIndex(text);
 
-    private static AddressingMode GetMode(string operandText) =>
-        throw new NotImplementedException("Engy: OperandParser.GetMode");
+    AddressingMode mode = GetMode(text);
 
-    private static bool HasIndex(string operandText) =>
-        throw new NotImplementedException("Engy: OperandParser.HasIndex");
+    string expression = text;
+
+    if (isLiteral)
+    {
+        expression = text;
+    }
+    else
+    {
+        if (mode == AddressingMode.Immediate ||
+            mode == AddressingMode.Indirect)
+        {
+            expression = expression[1..];
+        }
+
+        if (isIndexed)
+        {
+            expression = expression[..^2];
+        }
+    }
+
+    return new Operand
+    {
+        Mode = mode,
+        IsIndexed = isIndexed,
+        IsLiteral = isLiteral,
+        Expression = expression
+    };
+}
+   public IReadOnlyList<string> SplitList(string operandText)
+{
+    return operandText
+        .Split(',')
+        .Select(item => item.Trim())
+        .Where(item => !string.IsNullOrWhiteSpace(item))
+        .ToList();
+}
+
+private static AddressingMode GetMode(string operandText)
+{
+    if (operandText.StartsWith("#"))
+        return AddressingMode.Immediate;
+
+    if (operandText.StartsWith("@"))
+        return AddressingMode.Indirect;
+
+    return AddressingMode.Simple;
+}
+
+   private static bool HasIndex(string operandText)
+{
+    return operandText.TrimEnd().EndsWith(",X", StringComparison.OrdinalIgnoreCase);
+}
 }

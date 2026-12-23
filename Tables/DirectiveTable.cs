@@ -11,6 +11,8 @@ public class DirectiveTable : IDirectiveTable
         "BASE", "NOBASE", "LTORG", "USE", "CSECT", "EXTDEF", "EXTREF"
     };
 
-    public bool IsDirective(string name) =>
-        throw new NotImplementedException("Engy: DirectiveTable.IsDirective");
+    public bool IsDirective(string name)
+{
+    return Directives.Contains(name);
+}
 }

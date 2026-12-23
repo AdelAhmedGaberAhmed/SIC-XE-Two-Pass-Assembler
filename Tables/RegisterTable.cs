@@ -11,6 +11,8 @@ public class RegisterTable : IRegisterTable
         ["T"] = 5, ["F"] = 6, ["PC"] = 8, ["SW"] = 9
     };
 
-    public bool TryGetNumber(string registerName, out int number) =>
-        throw new NotImplementedException("Engy: RegisterTable.TryGetNumber");
+    public bool TryGetNumber(string registerName, out int number)
+{
+    return Registers.TryGetValue(registerName, out number);
+}
 }
