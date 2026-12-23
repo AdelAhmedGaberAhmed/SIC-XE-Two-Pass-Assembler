@@ -7,28 +7,43 @@ namespace SicXeAssembler.Tables;
 public class ProgramBlockTable : IProgramBlockTable
 {
     private readonly List<ProgramBlock> _blocks = [new ProgramBlock { Name = "", Number = 0 }];
-#pragma warning disable CS0169 // used once implemented
     private int _currentNumber;
-#pragma warning restore CS0169
 
-    public ProgramBlock Current =>
-        throw new NotImplementedException("Evronia: ProgramBlockTable.Current");
+    public ProgramBlock Current => _blocks[_currentNumber];
 
     public void Use(string? blockName) =>
-        throw new NotImplementedException("Evronia: ProgramBlockTable.Use");
+        _currentNumber = FindOrCreate(blockName?.Trim() ?? "").Number;
 
-    public void Advance(int byteCount) =>
-        throw new NotImplementedException("Evronia: ProgramBlockTable.Advance");
+    public void Advance(int byteCount) => Current.LocationCounter += byteCount;
 
-    public ProgramBlock Get(int blockNumber) =>
-        throw new NotImplementedException("Evronia: ProgramBlockTable.Get");
+    public ProgramBlock Get(int blockNumber) => _blocks[blockNumber];
 
-    public int AssignStartAddresses(int sectionStartAddress) =>
-        throw new NotImplementedException("Evronia: ProgramBlockTable.AssignStartAddresses");
+    public int AssignStartAddresses(int sectionStartAddress)
+    {
+        int address = sectionStartAddress;
 
-    public IReadOnlyList<ProgramBlock> GetAll() =>
-        throw new NotImplementedException("Evronia: ProgramBlockTable.GetAll");
+        foreach (ProgramBlock block in _blocks)
+        {
+            block.StartAddress = address;
+            block.Length = block.LocationCounter;
+            address += block.Length;
+        }
 
-    private ProgramBlock FindOrCreate(string blockName) =>
-        throw new NotImplementedException("Evronia: ProgramBlockTable.FindOrCreate");
+        return address - sectionStartAddress;
+    }
+
+    public IReadOnlyList<ProgramBlock> GetAll() => _blocks;
+
+    private ProgramBlock FindOrCreate(string blockName)
+    {
+        ProgramBlock? block = _blocks.Find(b => b.Name.Equals(blockName, StringComparison.OrdinalIgnoreCase));
+
+        if (block is null)
+        {
+            block = new ProgramBlock { Name = blockName, Number = _blocks.Count };
+            _blocks.Add(block);
+        }
+
+        return block;
+    }
 }
