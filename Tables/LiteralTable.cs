@@ -34,7 +34,7 @@ public class LiteralTable : ILiteralTable
     public bool TryGet(string literalText, out Literal? literal)
 {
     literal = _literals.FirstOrDefault(
-        item => item.Text.Equals(literalText, StringComparison.OrdinalIgnoreCase));
+        item => item.Text.Equals(literalText, StringComparison.Ordinal));
 
     return literal != null;
 }

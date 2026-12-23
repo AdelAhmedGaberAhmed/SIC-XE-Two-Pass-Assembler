@@ -75,21 +75,23 @@ public class SourceParser : ISourceParser
         diagnostics.Error(lineNumber, $"Unknown operation '{operation}'.");
     }
     else
+{
+    label = tokens[0];
+
+    if (tokens.Count >= 2)
     {
-        label = tokens[0];
+        operation = tokens[1];
+        operationIndex = 1;
 
-        if (tokens.Count >= 2)
-        {
-            operation = tokens[1];
-            operationIndex = 1;
-
-            diagnostics.Error(lineNumber, $"Unknown operation '{operation}'.");
-        }
-        else
-        {
-            operation = null;
-        }
+        diagnostics.Error(lineNumber, $"Unknown operation '{operation}'.");
     }
+    else
+    {
+        operation = null;
+
+        diagnostics.Error(lineNumber, "Unknown operation ''.");
+    }
+}
 
     bool isExtended = operation?.StartsWith("+") == true;
 
