@@ -14,21 +14,56 @@ public class LiteralTable : ILiteralTable
         _constantParser = constantParser;
     }
 
-    public Literal Add(string literalText, int lineNumber) =>
-        throw new NotImplementedException("Engy: LiteralTable.Add");
+   public Literal Add(string literalText, int lineNumber)
+{
+    if (TryGet(literalText, out Literal? existing))
+        return existing!;
 
-    public bool TryGet(string literalText, out Literal? literal) =>
-        throw new NotImplementedException("Engy: LiteralTable.TryGet");
+    var literal = new Literal
+    {
+        Text = literalText,
+        Value = GetLiteralBytes(literalText),
+        LineNumber = lineNumber
+    };
 
-    public IReadOnlyList<Literal> GetPending() =>
-        throw new NotImplementedException("Engy: LiteralTable.GetPending");
+    _literals.Add(literal);
 
-    public void Place(Literal literal, int address, int blockNumber) =>
-        throw new NotImplementedException("Engy: LiteralTable.Place");
+    return literal;
+}
 
-    public IReadOnlyCollection<Literal> GetAll() =>
-        throw new NotImplementedException("Engy: LiteralTable.GetAll");
+    public bool TryGet(string literalText, out Literal? literal)
+{
+    literal = _literals.FirstOrDefault(
+        item => item.Text.Equals(literalText, StringComparison.OrdinalIgnoreCase));
 
-    private byte[] GetLiteralBytes(string literalText) =>
-        throw new NotImplementedException("Engy: LiteralTable.GetLiteralBytes");
+    return literal != null;
+}
+
+    public IReadOnlyList<Literal> GetPending()
+{
+    return _literals
+        .Where(literal => literal.Address == null)
+        .ToList();
+}
+
+   public void Place(Literal literal, int address, int blockNumber)
+{
+    literal.Address = address;
+    literal.BlockNumber = blockNumber;
+}
+
+    public IReadOnlyCollection<Literal> GetAll()
+{
+    return _literals.AsReadOnly();
+}
+
+    public byte[] GetLiteralBytes(string literalText)
+{
+    if (string.IsNullOrWhiteSpace(literalText) || literalText[0] != '=')
+        throw new FormatException("Invalid literal format.");
+
+    string constantText = literalText[1..];
+
+    return _constantParser.ToBytes(constantText);
+}
 }
