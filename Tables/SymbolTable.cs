@@ -7,16 +7,24 @@ namespace SicXeAssembler.Tables;
 public class SymbolTable : ISymbolTable
 {
     private readonly Dictionary<string, Symbol> _symbols = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<Symbol> _ordered = [];
 
-    public bool TryAdd(Symbol symbol) =>
-        throw new NotImplementedException("Evronia: SymbolTable.TryAdd");
+    public bool TryAdd(Symbol symbol)
+    {
+        if (!IsValidName(symbol.Name) || !_symbols.TryAdd(symbol.Name, symbol))
+            return false;
+
+        _ordered.Add(symbol);
+        return true;
+    }
 
     public bool TryGet(string name, out Symbol? symbol) =>
-        throw new NotImplementedException("Evronia: SymbolTable.TryGet");
+        _symbols.TryGetValue(name, out symbol);
 
-    public IReadOnlyCollection<Symbol> GetAll() =>
-        throw new NotImplementedException("Evronia: SymbolTable.GetAll");
+    public IReadOnlyCollection<Symbol> GetAll() => _ordered;
 
     private static bool IsValidName(string name) =>
-        throw new NotImplementedException("Evronia: SymbolTable.IsValidName");
+        name.Length > 0
+        && char.IsLetter(name[0])
+        && name.All(c => char.IsLetterOrDigit(c) || c == '_');
 }
