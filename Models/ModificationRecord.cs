@@ -1,6 +1,6 @@
 namespace SicXeAssembler.Models;
 
-/// <summary>M record. Owner: Bebo.</summary>
+/// <summary>M record  </summary>
 public sealed class ModificationRecord : ObjectRecord
 {
     /// <summary>Address of the field, relative to the start of the control section.</summary>
@@ -11,5 +11,5 @@ public sealed class ModificationRecord : ObjectRecord
     public string Symbol { get; init; } = "";
 
     public override string ToRecordString() =>
-        throw new NotImplementedException("Bebo: ModificationRecord.ToRecordString");
+        $"M^{Address & 0xFFFFFF:X6}^{LengthInHalfBytes:X2}^{Sign}{Symbol}";
 }
