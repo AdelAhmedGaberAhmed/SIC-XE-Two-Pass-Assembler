@@ -39,6 +39,18 @@ public class Assembler : IAssembler
 
         // 2. Text to SourceLine.
         var textLines = _fileManager.ReadSource(sourcePath);
+
+        if (!textLines.Any(line => !string.IsNullOrWhiteSpace(line)))
+        {
+            diagnostics.Error(0, "Source file is empty.");
+
+            return new AssemblyResult
+            {
+                InstructionSet = instructionSet,
+                Diagnostics = diagnostics
+            };
+        }
+
         var lines = _parser.Parse(textLines, diagnostics);
 
         // 3. Pass 1 and Pass 2.
