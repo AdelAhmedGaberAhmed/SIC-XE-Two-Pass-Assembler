@@ -458,9 +458,20 @@ public class PassOne : IPassOne
         if (string.IsNullOrEmpty(end?.Operand))
             return;
 
+        // A symbol (label or EQU) wins; otherwise the operand may be a hex address
         if (section.Symbols.TryGet(end.Operand, out Symbol? symbol))
+        {
             section.FirstExecutableAddress = symbol!.Value;
-        else
+            return;
+        }
+
+        try
+        {
+            section.FirstExecutableAddress = Convert.ToInt32(end.Operand, 16);
+        }
+        catch (Exception e) when (e is FormatException or OverflowException or ArgumentException)
+        {
             diagnostics.Error(end.LineNumber, $"Undefined symbol '{end.Operand}'");
+        }
     }
 }
